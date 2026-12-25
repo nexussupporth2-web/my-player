@@ -1,0 +1,31 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=My Media Player
+V2 Signer: certificate SHA-256 digest: 24dc83dc78463dd772c07331c0e1e3c5825ed2bf421dc183ad5e443466b58a34
+V2 Signer: certificate SHA-1 digest: 1e01dce0f0befb00b466ab9c58eb5d9605f98220
+V2 Signer: certificate MD5 digest: 31a3ec42052b5f25ba00df433014c7fc
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 2048
+V2 Signer: public key SHA-256 digest: 39dcefccef332ce8f9f30230a381f71058c2d01de055d662f8438d35e938c38c
+V2 Signer: public key SHA-1 digest: 33a5d8a3f1a06391d4b6eb78b76dc27ae70adefd
+V2 Signer: public key MD5 digest: 0d461f2cf1ec35bacd788a980ac96c59
+Verification successful
+package: name='com.mymediaplayer.app' versionCode='505' versionName='5.5' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+minSdkVersion:'24'
+targetSdkVersion:'35'
+application-label:'My Media Player'
+application-label-af:'My Media Player'
+https://github.com/nexussupporth2-web/my-player/releases/tag/android-5.5
+PUBLISHED
