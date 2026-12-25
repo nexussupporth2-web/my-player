@@ -14,14 +14,14 @@
 :root[data-dark]{--bg:#17191d;--bar:#202329;--fg:#eceef1;--mut:#a5abb5;--bd:#454b55;--ic:var(--acc);color-scheme:dark}
 [hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif}
-body{display:flex;justify-content:center;align-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#app{--ah:min(200vw,100dvh);width:calc(var(--ah)/2);height:var(--ah);display:flex;flex-direction:column;background:var(--bg);overflow:hidden;border:1px solid var(--bd)}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif}
+body{background:var(--bar);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{width:100%;height:100%;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}#app>*{flex:none}
 #top{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bar)}#top b{font-weight:500}#top button{margin-left:auto;padding:3px 9px}
 #menu{display:flex;overflow-x:auto;background:var(--bar);border-bottom:1px solid #ddd;white-space:nowrap}#menu span{flex:1;text-align:center;padding:9px 0;color:var(--ic)}#menu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}#menu span:active{background:#0000001a}
 #dd{position:fixed;z-index:20;background:var(--bar);border:1px solid var(--bd);box-shadow:0 4px 14px #0004;min-width:210px;max-width:85vw}#dd div{padding:12px 16px;border-bottom:1px solid #eee}#dd div:active{background:#0000001a}
-#stage{position:relative;background:#000;aspect-ratio:16/9;width:100%;touch-action:none;overflow:hidden}
-#stage.tall{aspect-ratio:auto;width:100%;height:calc(var(--ah)*.5)}
+#stage{position:relative;background:#000;aspect-ratio:16/9;width:100%;max-height:50dvh;touch-action:none;overflow:hidden}
+#stage.tall{aspect-ratio:auto;width:100%;height:50dvh}
 #stage:fullscreen{max-height:none;aspect-ratio:auto;width:100%;height:100%}
 #stage.cov{background:#000 var(--cover) center/contain no-repeat}
 video{width:100%;height:100%;object-fit:contain;display:block}
@@ -39,7 +39,7 @@ button.p,button.on{background:var(--acc);color:var(--onacc);border-color:#0003}
 #embbar{position:absolute;top:6px;right:6px;display:flex;gap:6px;z-index:3}#embbar button{padding:4px 9px;font-size:12px;opacity:.92}
 #pp{width:44px;height:44px;font-size:18px;padding:0}#vol{width:80px;accent-color:var(--acc)}
 #foot{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;padding:7px 10px;text-align:center;font-size:12px;color:var(--mut);background:var(--bar);border-top:1px solid #0001}
-#main{flex:1;min-height:0;overflow:auto;padding:0 10px 14px;background:var(--bar);border-top:1px solid #ddd}
+#app>#main{flex:1 1 0}#main{min-height:0;overflow:auto;padding:0 10px 14px;background:var(--bar);border-top:1px solid #ddd}
 h3{margin:12px 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 #eq{display:flex;gap:4px;justify-content:space-between;height:130px}
 .b{flex:1;display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--mut)}
@@ -57,6 +57,18 @@ h3{margin:12px 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;le
 .box input[type=range]{width:100%;accent-color:var(--acc)}
 :root[data-dark] :is(button,select,input[type=text],input[type=password]):not(.p):not(.on){background:#2d323a}
 :root[data-dark] #menu,:root[data-dark] #main,:root[data-dark] #dd div,:root[data-dark] #q div{border-color:#363b44}
+#main .row{flex-wrap:nowrap}#main .row>*{flex-shrink:0}#main .row>input,#main .row>select{min-width:0;flex:1 1 0!important}
+/* wide screens: video and controls on the left, playlist on the right */
+@media (orientation:landscape) and (min-width:560px){
+#app{display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,34%,460px);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"top top" "menu menu" "stage main" "seek main" "ctl main" "foot foot"}
+#top{grid-area:top}#menu{grid-area:menu}#seekrow{grid-area:seek}#ctl{grid-area:ctl}#main{grid-area:main;border-left:1px solid #8883}#foot{grid-area:foot}
+#stage,#stage.tall{grid-area:stage;aspect-ratio:auto;height:auto;max-height:none;min-height:0}#stage:fullscreen{height:100%}#stage video{position:absolute;inset:0}
+}
+@media (orientation:landscape) and (min-width:560px) and (max-height:520px){
+#app{grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-columns:minmax(0,1fr) clamp(210px,34%,400px);grid-template-areas:"menu top" "stage main" "seek main" "ctl main" "ctl foot"}
+#top{border-bottom:1px solid #8883}#menu span{padding:4px 2px 3px;gap:1px}#foot{padding:4px 8px;align-self:end}
+#seekrow{padding-top:3px}#ctl{gap:5px;padding:4px 8px}#ctl .g button{padding:5px 8px}#pp{width:38px;height:36px}#vol{width:60px}#ctl select{padding:6px}
+}
 </style></head><body>
 <div id="app">
 <div id="top"><img src="icon.svg" width="18" height="18" alt=""><b id="nm"></b><span id="ver"></span><button id="gear" hidden></button></div>
@@ -96,7 +108,7 @@ h3{margin:12px 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;le
 <footer id="foot"></footer>
 </div>
 <script>
-const VER='V-5.6';
+const VER='V-5.7';
 const IC={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>',rep:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',rep1:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/><path d="M11 10.5l1.5-1v6"/></svg>',shuf:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>'};
 const $=s=>document.querySelector(s),v=$('#v'),HZ=[32,64,125,250,500,1000,2000,4000,8000,16000];
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
@@ -248,7 +260,7 @@ const MENUS={
  Subtitle:()=>[['Add subtitle file…',()=>$('#subf').click()],['Subtitle off',()=>[...v.querySelectorAll('track')].forEach(x=>x.remove())],['Text size and colour…',subStyle],['Fix timing…',subTime]],
  Tools:()=>[['Check for new files',()=>ROOTS.length?checkRoots():ask('Check for new files','Use Media > Scan for Media once first. After that, this looks in the same folder for new files.',[['OK',null,1]])],['File details…',details],['Back up playlists',backup],['Restore playlists…',()=>$('#bkf').click()]],
  View:()=>[['Playlist: '+($('#plp').hidden?'Hidden':'Shown'),()=>tog('plp')],['Search…',searchDlg],['Sort: '+SRT[S('psort','old')]+'…',()=>pick('Sort playlist',SRT,S('psort','old'),k=>{W('psort',k);render()})],['Theme…',()=>pick('Theme',Object.fromEntries(TH.map(t=>[t[0],t[1]])),S('pth','classic'),k=>{W('pth',k);W('pacc');applySet()})],['Dark mode: '+(S('pdark','0')=='1'?'On':'Off'),()=>{W('pdark',S('pdark','0')=='1'?null:'1');applySet()}],['Menu bar…',menuDlg]],
- Help:()=>[['How to use',()=>ask('How to use','1. Tap Media > Scan for Media and choose a folder, or Media > Add files.\n2. Tap a name in the playlist to play it.\n3. For online videos, paste the link in the URL box and tap Play.\n4. Tap ＋ to make a playlist. Tap ♡ to mark a favorite.\n5. Sound: Audio > Equalizer.\n6. Look and order: View menu.',[['OK',null,1]])],['What\'s new',()=>ask('What\'s new in '+VER,'• Create your own Settings password the first time you open Settings\n• Version number at the top right\n• Names under the top icons\n• Speed, A-B repeat and Go to time\n• Volume boost and left / right balance\n• Screen fit, rotate, mirror, picture-in-picture and screenshot\n• Subtitle size, colour and timing\n• Recently played, search and sort\n• Themes, dark mode and menu bar options\n• File details, playlist backup and restore',[['OK',null,1]])],['Gestures',()=>ask('Gestures','Swipe along the bottom of the video: seek\nSwipe up/down on the left side: brightness\nSwipe up/down on the right side: volume\nDouble-tap left or right: skip\nTap once in fullscreen: play / pause',[['OK',null,1]])],['About',()=>ask('About','An offline media player that runs in your browser.\nIt cannot detect a plugged-in drive by itself: use Media > Scan removable drive.',[['OK',null,1]])]]};
+ Help:()=>[['How to use',()=>ask('How to use','1. Tap Media > Scan for Media and choose a folder, or Media > Add files.\n2. Tap a name in the playlist to play it.\n3. For online videos, paste the link in the URL box and tap Play.\n4. Tap ＋ to make a playlist. Tap ♡ to mark a favorite.\n5. Sound: Audio > Equalizer.\n6. Look and order: View menu.',[['OK',null,1]])],['What\'s new',()=>ask('What\'s new in '+VER,'• Fits the full screen on phones, tablets and computers\n• Create your own Settings password the first time you open Settings\n• Version number at the top right\n• Names under the top icons\n• Speed, A-B repeat and Go to time\n• Volume boost and left / right balance\n• Screen fit, rotate, mirror, picture-in-picture and screenshot\n• Subtitle size, colour and timing\n• Recently played, search and sort\n• Themes, dark mode and menu bar options\n• File details, playlist backup and restore',[['OK',null,1]])],['Gestures',()=>ask('Gestures','Swipe along the bottom of the video: seek\nSwipe up/down on the left side: brightness\nSwipe up/down on the right side: volume\nDouble-tap left or right: skip\nTap once in fullscreen: play / pause',[['OK',null,1]])],['About',()=>ask('About','An offline media player that runs in your browser.\nIt cannot detect a plugged-in drive by itself: use Media > Scan removable drive.',[['OK',null,1]])]]};
 document.querySelectorAll('#menu span').forEach(m=>m.onclick=e=>{e.stopPropagation();const dd=$('#dd');if(!dd.hidden&&dd.dataset.o==m.dataset.m){dd.hidden=true;return}dd.dataset.o=m.dataset.m;dd.innerHTML='';const hd=document.createElement('div');hd.textContent=m.dataset.m;hd.style.cssText='font-weight:600;color:var(--mut);font-size:12px;text-transform:uppercase';dd.append(hd);MENUS[m.dataset.m]().forEach(([l,f])=>{const d=document.createElement('div');d.textContent=l;d.onclick=()=>{dd.hidden=true;f()};dd.append(d)});const r=m.getBoundingClientRect();dd.style.left=Math.max(0,Math.min(r.left,innerWidth-215))+'px';dd.style.top=r.bottom+'px';dd.style.maxHeight=(innerHeight-r.bottom-8)+'px';dd.hidden=false;dd.scrollTop=0});
 document.addEventListener('click',()=>$('#dd').hidden=true);
 $('#eqb').onclick=()=>tog('eqp');$('#plb').onclick=()=>tog('plp');
