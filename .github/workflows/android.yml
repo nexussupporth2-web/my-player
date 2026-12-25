@@ -1,0 +1,43 @@
+name: Android app
+on:
+  push:
+    branches: [android-app]
+permissions:
+  contents: write
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        if: ${{ hashFiles('signed/*.apk') == '' }}
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Set up Gradle
+        if: ${{ hashFiles('signed/*.apk') == '' }}
+        uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Make unsigned app
+        if: ${{ hashFiles('signed/*.apk') == '' }}
+        run: |
+          mkdir -p out
+          if gradle --no-daemon assembleRelease > out/log.txt 2>&1; then
+            BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+            $BT/zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk out/unsigned.apk
+            $BT/aapt2 dump badging out/unsigned.apk > out/info.txt || true
+          fi
+          tail -c 20000 out/log.txt > out/l && mv out/l out/log.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f out && git commit -m "Build output" && git push
+      - name: Check signature and publish
+        if: ${{ hashFiles('signed/*.apk') != '' }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          mkdir -p out
+          { $BT/apksigner verify --verbose --print-certs signed/MyMediaPlayer.apk && $BT/zipalign -c -v 4 signed/MyMediaPlayer.apk | tail -1 && $BT/aapt2 dump badging signed/MyMediaPlayer.apk | head -5 && gh release create android-5.5 signed/MyMediaPlayer.apk --target main --title "My Media Player 5.5" --notes "Android app" && echo PUBLISHED; } > out/verify.txt 2>&1 || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f out && git commit -m "Signature check" && git push
+          grep -q PUBLISHED out/verify.txt
